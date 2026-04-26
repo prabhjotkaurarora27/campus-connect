@@ -1,0 +1,32 @@
+[
+  {
+    "name": "CampusConnect AI Backend",
+    "env": "production",
+    "plan": "free",
+    "region": "us-east",
+    "buildCommand": "cd backend && npm install",
+    "startCommand": "cd backend && npm start",
+    "envVars": [
+      {
+        "key": "MONGO_URI",
+        "value": "mongodb://localhost:27017/campusconnect",
+        "isFile": false
+      },
+      {
+        "key": "JWT_SECRET",
+        "value": "your_secure_jwt_secret_here",
+        "isFile": false
+      },
+      {
+        "key": "PORT",
+        "value": "5001",
+        "isFile": false
+      },
+      {
+        "key": "NODE_ENV",
+        "value": "production",
+        "isFile": false
+      }
+    ]
+  }
+]

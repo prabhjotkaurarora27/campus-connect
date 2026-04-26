@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7-alpine
+    container_name: campusconnect-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: campusconnect
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - campusconnect-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campusconnect-backend
+    ports:
+      - "5001:5001"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/campusconnect
+      JWT_SECRET: your_jwt_secret_key_here
+      PORT: 5001
+      NODE_ENV: production
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - campusconnect-network
+    restart: unless-stopped
+
+  # Frontend (Optional - typically served separately or from web server)
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile
+  #   container_name: campusconnect-frontend
+  #   ports:
+  #     - "80:3000"
+  #   depends_on:
+  #     - backend
+  #   networks:
+  #     - campusconnect-network
+
+volumes:
+  mongo_data:
+
+networks:
+  campusconnect-network:
+    driver: bridge
